@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Daily Routine</title>
+<meta name="claude:search" content="A dark-themed daily routine checklist. It shows today’s schedule of 11 timed tasks such as wake up, study, work and sleep, with a progress bar and percentage. Tap a task to mark it done, or use Check All and Reset. Similar to a habit tracker or daily planner.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{color-scheme:dark;--bg:#05050f;--card:#070713;--line:#262a45;--text:#fff;--mut:#9aa0bd;--accent:#3d0a05;--ok:#2ecc71;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#app{max-width:520px;margin:0 auto;height:100%;display:flex;flex-direction:column}
+header{padding:18px 18px 14px;background:linear-gradient(180deg,#0e0b2e,#080818);border-bottom:1px solid var(--line)}
+.top{display:flex;align-items:center;gap:14px}
+.logo{width:48px;height:48px;border-radius:14px;background:#3a0d05;display:flex;align-items:center;justify-content:center;font-size:25px}
+.ttl{flex:1}
+.ttl h1{margin:0;font-size:22px;font-weight:800;letter-spacing:-.5px}
+.ttl p{margin:2px 0 0;color:var(--mut);font-size:13px}
+.pill{border:1px solid #2a2f6a;background:#0c0c2a;border-radius:20px;padding:7px 12px;font-size:14px;font-weight:700;color:#8f95ff}
+.bar{height:8px;border-radius:6px;background:#0a0a1a;margin-top:18px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#e8590c,#ff8a3d);transition:width .3s}
+.meta{display:flex;justify-content:space-between;color:var(--mut);margin-top:10px;font-size:13px}
+.date{padding:12px 20px;font-weight:700;font-size:15px;border-bottom:1px solid var(--line)}
+main{flex:1;overflow-y:auto;padding:16px 14px 12px}
+.item{display:flex;align-items:center;gap:12px;border:1.5px solid var(--line);background:var(--card);border-radius:18px;padding:13px 16px;margin-bottom:10px;cursor:pointer;transition:.2s}
+.item.done{opacity:.55;border-color:#1e5a3a}
+.chk{width:32px;height:32px;flex:none;border-radius:50%;border:2px solid #333a5e;display:flex;align-items:center;justify-content:center;font-size:16px;color:#04140b}
+.item.done .chk{background:var(--ok);border-color:var(--ok)}
+.info{flex:1;min-width:0}
+.info b{display:block;font-size:17px;font-weight:700}
+.info span{color:var(--mut);font-size:13px}
+.item.done .info b{text-decoration:line-through}
+.emo{font-size:28px;line-height:1}
+footer{display:flex;gap:14px;padding:14px;border-top:1px solid var(--line);background:#06060f}
+button{flex:1;height:52px;border-radius:18px;font-size:17px;font-weight:700;color:#fff;border:1.5px solid var(--line);cursor:pointer;font-family:inherit}
+#reset{background:#1b1e30;color:var(--mut)}
+#all{background:var(--accent);border-color:#5a1409}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+<div class="top"><div class="logo">☀️</div><div class="ttl"><h1>Daily Routine</h1><p>Today's Schedule</p></div><div class="pill" id="pill">🔥 0%</div></div>
+<div class="bar"><i id="fill"></i></div>
+<div class="meta"><span id="cnt">0 of 11 done</span><b id="pct">0%</b></div>
+</header>
+<div class="date" id="date"></div>
+<main id="list"></main>
+<footer><button id="reset">↺ Reset</button><button id="all">✓ Check All</button></footer>
+</div>
+<script>
+var T=[["Wake Up","05:00","🌅"],["Breakfast","05:00 – 06:00","🍳"],["Study","06:00 – 10:00","📚"],["Work","10:00 – 13:00","💼"],["Lunch","13:00 – 14:00","🍽️"],["Relax","14:00 – 16:00","😌"],["Learn French","16:00 – 18:00","🇫🇷"],["Read Book","18:00 – 19:00","📖"],["Dinner","19:00 – 20:00","🍲"],["Study","20:00 – 23:00","📚"],["Sleep","23:00 +","😴"]];
+var d=new Date(),key="routine-"+d.getFullYear()+"-"+d.getMonth()+"-"+d.getDate(),S=[];
+try{S=JSON.parse(localStorage.getItem(key)||"[]")}catch(e){}
+if(!Array.isArray(S)||S.length!==T.length)S=T.map(function(){return false});
+document.getElementById("date").textContent=d.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"short",year:"numeric"}).replace(/^(\w+) /,"$1, ");
+function save(){try{localStorage.setItem(key,JSON.stringify(S))}catch(e){}}
+function render(){
+var n=S.filter(Boolean).length,p=Math.round(n/T.length*100);
+document.getElementById("list").innerHTML=T.map(function(t,i){return '<div class="item'+(S[i]?' done':'')+'" data-i="'+i+'"><div class="chk">'+(S[i]?'✓':'')+'</div><div class="info"><b>'+t[0]+'</b><span>🕐 '+t[1]+'</span></div><div class="emo">'+t[2]+'</div></div>'}).join("");
+document.getElementById("cnt").textContent=n+" of "+T.length+" done";
+document.getElementById("pct").textContent=p+"%";
+document.getElementById("pill").textContent="🔥 "+p+"%";
+document.getElementById("fill").style.width=p+"%";}
+document.getElementById("list").onclick=function(e){var el=e.target.closest(".item");if(!el)return;var i=+el.dataset.i;S[i]=!S[i];save();render()};
+document.getElementById("all").onclick=function(){S=T.map(function(){return true});save();render()};
+document.getElementById("reset").onclick=function(){S=T.map(function(){return false});save();render()};
+render();
+</script>
+</body>
+</html>
